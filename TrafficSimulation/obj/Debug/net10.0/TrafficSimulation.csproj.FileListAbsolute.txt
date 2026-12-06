@@ -1,0 +1,15 @@
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\bin\Debug\net10.0\TrafficSimulation.exe
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\bin\Debug\net10.0\TrafficSimulation.deps.json
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\bin\Debug\net10.0\TrafficSimulation.runtimeconfig.json
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\bin\Debug\net10.0\TrafficSimulation.dll
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\bin\Debug\net10.0\TrafficSimulation.pdb
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\TrafficSimulation.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\TrafficSimulation.AssemblyInfoInputs.cache
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\TrafficSimulation.AssemblyInfo.cs
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\TrafficSimulation.csproj.CoreCompileInputs.cache
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\TrafficSimulation.sourcelink.json
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\TrafficSimulation.dll
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\refint\TrafficSimulation.dll
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\TrafficSimulation.pdb
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\TrafficSimulation.genruntimeconfig.cache
+C:\Users\default.LAPTOP-IOSRM29F\dsa tusul\TrafficSimulation\obj\Debug\net10.0\ref\TrafficSimulation.dll
