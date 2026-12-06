@@ -22,6 +22,16 @@ public class TrafficLight
 
     public int RemainingTime { get; set; }
 
+    private Direction[] directions =
+    {
+        Direction.North,
+        Direction.East,
+        Direction.South,
+        Direction.West
+    };
+
+    private int currentDirectionIndex = 0;
+
     public TrafficLight(
         Direction direction,
         int greenDuration,
@@ -33,8 +43,38 @@ public class TrafficLight
         YellowDuration = yellowDuration;
         RedDuration = redDuration;
 
+        currentDirectionIndex = Array.IndexOf(directions, direction);
+
+        if (currentDirectionIndex < 0)
+            currentDirectionIndex = 0;
+
         State = LightState.Green;
         RemainingTime = greenDuration;
+    }
+
+    public void Tick()
+    {
+        RemainingTime--;
+
+        if (RemainingTime > 0)
+            return;
+
+        if (State == LightState.Green)
+        {
+            State = LightState.Yellow;
+            RemainingTime = YellowDuration;
+        }
+        else if (State == LightState.Yellow)
+        {
+            State = LightState.Red;
+            currentDirectionIndex =
+                (currentDirectionIndex + 1) % directions.Length;
+
+            GreenDirection = directions[currentDirectionIndex];
+
+            State = LightState.Green;
+            RemainingTime = GreenDuration;
+        }
     }
 
     public void Display()
