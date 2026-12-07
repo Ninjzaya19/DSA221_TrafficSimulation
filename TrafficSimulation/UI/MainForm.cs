@@ -23,6 +23,7 @@ public class MainForm : Form
     private TextBox searchBox;
     private Button searchButton;
     private Label searchResultLabel;
+    private Button reportButton;
     private int? lastSearchId;
 
     private System.Windows.Forms.Timer timer;
@@ -170,9 +171,21 @@ public class MainForm : Form
         {
             Font = new Font("Arial", 10),
             Location = new Point(460, 676),
-            Size = new Size(610, 25)
+            Size = new Size(440, 25)
         };
 
+        reportButton = new Button
+        {
+            Text = "ТАЙЛАН",
+            Font = new Font("Arial", 10, FontStyle.Bold),
+            Location = new Point(910, 671),
+            Size = new Size(150, 32),
+            BackColor = Color.FromArgb(45, 90, 130),
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat
+        };
+
+        reportButton.Click += (s, e) => ShowReport();
         searchButton.Click += (s, e) => SearchCarById();
 
         // Enter дарахад ч хайна
@@ -189,6 +202,17 @@ public class MainForm : Form
         Controls.Add(searchBox);
         Controls.Add(searchButton);
         Controls.Add(searchResultLabel);
+        Controls.Add(reportButton);
+    }
+
+    // Статистик тайланг дialog цонхонд харуулах
+    private void ShowReport()
+    {
+        MessageBox.Show(
+            simulation.GetStatisticsReport(),
+            "Статистик тайлан",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
     }
 
     private void SearchCarById()

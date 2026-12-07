@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TrafficSimulation")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+25593b38d20417bacf0ba8e6417a3449bc029797")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e2fec91c72492a111a280fc7282b4cce6d834633")]
 [assembly: System.Reflection.AssemblyProductAttribute("TrafficSimulation")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TrafficSimulation")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -256,4 +256,11 @@ public class TrafficSimulation
         UpdateStatisticsWaiting();
         statistics.DisplayReport();
     }
+
+    // Статистик тайлангийн текст (UI-д харуулахад)
+    public string GetStatisticsReport()
+    {
+        UpdateStatisticsWaiting();
+        return statistics.GetReport();
+    }
 }

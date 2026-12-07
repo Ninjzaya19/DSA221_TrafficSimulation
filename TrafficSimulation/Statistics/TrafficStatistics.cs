@@ -112,21 +112,30 @@ public class TrafficStatistics
         return busiest.ToString();
     }
 
-    // Статистик тайлан хэвлэх
-    public void DisplayReport()
+    // Статистик тайлангийн бүх мөрийг нэг текст болгож бэлдэх
+    public string GetReport()
     {
-        Console.WriteLine("\n===== TRAFFIC STATISTICS =====");
+        System.Text.StringBuilder report = new System.Text.StringBuilder();
 
-        Console.WriteLine($"Нийт нэвтэрсэн машин: {totalPassedCars}");
-        Console.WriteLine($"Хүлээж байгаа машин: {totalWaitingCars}");
+        report.AppendLine("===== TRAFFIC STATISTICS =====");
+        report.AppendLine($"Нийт нэвтэрсэн машин: {totalPassedCars}");
+        report.AppendLine($"Хүлээж байгаа машин: {totalWaitingCars}");
 
         foreach (Direction direction in Directions)
-            Console.WriteLine($"{direction}: {GetPassedCount(direction)}");
+            report.AppendLine($"{direction}: {GetPassedCount(direction)}");
 
-        Console.WriteLine($"Дундаж хүлээлгийн хугацаа: {GetAverageWaitingTime():F2} секунд");
-        Console.WriteLine($"Хамгийн урт хүлээлт: {GetMaxWaitingTime()} секунд");
-        Console.WriteLine($"Хамгийн түгээмэл хүлээлт: {GetMostCommonWaitingTime()} секунд");
-        Console.WriteLine($"Хамгийн ачаалалтай чиглэл: {GetBusiestDirection()}");
+        report.AppendLine($"Дундаж хүлээлгийн хугацаа: {GetAverageWaitingTime():F2} секунд");
+        report.AppendLine($"Хамгийн урт хүлээлт: {GetMaxWaitingTime()} секунд");
+        report.AppendLine($"Хамгийн түгээмэл хүлээлт: {GetMostCommonWaitingTime()} секунд");
+        report.AppendLine($"Хамгийн ачаалалтай чиглэл: {GetBusiestDirection()}");
+
+        return report.ToString();
+    }
+
+    // Статистик тайлан консолд хэвлэх
+    public void DisplayReport()
+    {
+        Console.WriteLine("\n" + GetReport());
     }
 
     // Түлхүүрийн тоолуурыг 1-ээр нэмэгдүүлэх
