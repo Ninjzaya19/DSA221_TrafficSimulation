@@ -1,24 +1,54 @@
-
-using DSA221_TrafficSimulation.Models;
+using System;
 using DSA221_TrafficSimulation.DataStructures;
+using DSA221_TrafficSimulation.Models;
 using DSA221_TrafficSimulation.Statistics;
 
 namespace DSA221_TrafficSimulation.Simulation;
 
 public class TrafficSimulation
 {
-    private CircularQueue northQueue;
-    private CircularQueue southQueue;
-    private CircularQueue eastQueue;
-    private CircularQueue westQueue;
+    // Чиглэл бүрийн хүлээлтийн дараалал (дугуй массив)
+    private readonly CircularQueue northQueue;
+    private readonly CircularQueue southQueue;
+    private readonly CircularQueue eastQueue;
+    private readonly CircularQueue westQueue;
 
-    private TrafficLight trafficLight;
-    private TrafficStatistics statistics;
+    // Бүх машиныг ID-аар бүртгэх, хайх модон бүтэц
+    private readonly BinarySearchTree carTree = new BinarySearchTree();
+
+    // Нэвтэрсэн машинуудын түүх (холбоост жагсаалт)
+    private readonly CustomLinkedList passedCars = new CustomLinkedList();
+
+    private readonly TrafficLight trafficLight;
+    private readonly TrafficStatistics statistics;
+    private readonly Random random;
 
     private int currentTime;
     private int nextCarId;
-    private Random random;
-    private int totalPassed = 0;
+    private int totalPassed;
+
+    public Direction? LastPassedDirection { get; private set; }
+
+    // GUI-д зориулсан мэдээллүүд
+    public int CurrentTime => currentTime;
+    public int PassedCars => totalPassed;
+
+    public int NorthWaiting => northQueue.Count();
+    public int SouthWaiting => southQueue.Count();
+    public int EastWaiting => eastQueue.Count();
+    public int WestWaiting => westQueue.Count();
+
+    public int TotalWaiting =>
+        NorthWaiting + SouthWaiting + EastWaiting + WestWaiting;
+
+    public Direction CurrentGreenDirection =>
+        trafficLight.GreenDirection;
+
+    public LightState CurrentLightState =>
+        trafficLight.State;
+
+    public double AverageWaitingTime =>
+        statistics.GetAverageWaitingTime();
 
     public TrafficSimulation(int queueCapacity, int seed)
     {
@@ -37,30 +67,77 @@ public class TrafficSimulation
         random = new Random(seed);
     }
 
-    // Машин нэмэх
+    // Чиглэлд тохирох дарааллыг буцаах
+    private CircularQueue GetQueue(Direction direction)
+    {
+        return direction switch
+        {
+            Direction.North => northQueue,
+            Direction.South => southQueue,
+            Direction.East => eastQueue,
+            Direction.West => westQueue,
+            _ => throw new ArgumentOutOfRangeException(nameof(direction))
+        };
+    }
+
+    // Машиныг ID-аар хайх (олдохгүй бол null)
+    public Car SearchCar(int id)
+    {
+        return carTree.Search(id);
+    }
+
+    // Модонд бүртгэлтэй машины тоо (ирсэн бүх машин)
+    public int RegisteredCars()
+    {
+        return carTree.Count();
+    }
+
+    // Модны өндөр (тэнцвэржилтийг харуулахад)
+    public int RegistryHeight()
+    {
+        return carTree.Height();
+    }
+
+    // Машинуудыг ID өсөх дарааллаар харуулах
+    public void DisplayAllCars()
+    {
+        carTree.InOrder();
+    }
+
+    // Нэвтэрсэн машинуудын жагсаалтыг харуулах
+    public void DisplayPassedCars()
+    {
+        passedCars.Display();
+    }
+
+    // Жагсаалтад бүртгэгдсэн нэвтэрсэн машины тоо
+    public int PassedCarsInHistory => passedCars.Count();
+
+    // Машины мэдээлэл болон төлөвийг текст болгож буцаах
+    public string DescribeCar(int id)
+    {
+        Car car = carTree.Search(id);
+
+        if (car == null)
+            return $"ID {id} бүхий машин олдсонгүй.";
+
+        if (passedCars.Search(id) != null)
+            return $"Машин #{id} | Ирсэн: {car.ArrivalTime} сек | Нэвтэрсэн | Хүлээсэн: {car.WaitingTime} сек";
+
+        return $"Машин #{id} | Ирсэн: {car.ArrivalTime} сек | Хүлээж байна: {currentTime - car.ArrivalTime} сек";
+    }
+
+    // Машин нэмэх. Дараалал дүүрсэн бол InvalidOperationException шидэнэ.
     public void AddCar(Direction direction)
     {
-        Car car = new Car(nextCarId++, currentTime);
+        CircularQueue queue = GetQueue(direction);
 
-        switch (direction)
-        {
-            case Direction.North:
-                northQueue.Enqueue(car);
-                break;
+        // ID-г зөвхөн амжилттай нэмэгдэхэд авна, ингэснээр ID-ууд тасрахгүй
+        Car car = new Car(nextCarId, currentTime);
+        queue.Enqueue(car);
+        nextCarId++;
 
-            case Direction.South:
-                southQueue.Enqueue(car);
-                break;
-
-            case Direction.East:
-                eastQueue.Enqueue(car);
-                break;
-
-            case Direction.West:
-                westQueue.Enqueue(car);
-                break;
-        }
-
+        carTree.Insert(car);
         UpdateStatisticsWaiting();
 
         Console.WriteLine($"{direction} чиглэлд машин нэмэгдлээ.");
@@ -69,6 +146,8 @@ public class TrafficSimulation
     // Нэг секунд симуляц ажиллуулах
     public void Step()
     {
+        LastPassedDirection = null;
+
         currentTime++;
 
         trafficLight.Tick();
@@ -82,20 +161,22 @@ public class TrafficSimulation
         DisplayStatus();
     }
 
-    // Санамсаргүй машин нэмэх
+    // Чиглэл бүрт санамсаргүйгээр машин нэмэх
     private void AddRandomCars()
     {
-        if (random.Next(0, 4) == 0)
-            TryAddCar(Direction.North);
+        Direction[] directions =
+        {
+            Direction.North,
+            Direction.South,
+            Direction.East,
+            Direction.West
+        };
 
-        if (random.Next(0, 4) == 0)
-            TryAddCar(Direction.South);
-
-        if (random.Next(0, 4) == 0)
-            TryAddCar(Direction.East);
-
-        if (random.Next(0, 4) == 0)
-            TryAddCar(Direction.West);
+        foreach (Direction direction in directions)
+        {
+            if (random.Next(0, 4) == 0)
+                TryAddCar(direction);
+        }
     }
 
     private void TryAddCar(Direction direction)
@@ -116,29 +197,11 @@ public class TrafficSimulation
         if (trafficLight.State != LightState.Green)
             return;
 
-        switch (trafficLight.GreenDirection)
-        {
-            case Direction.North:
-                PassFromQueue(northQueue, Direction.North);
-                break;
-
-            case Direction.South:
-                PassFromQueue(southQueue, Direction.South);
-                break;
-
-            case Direction.East:
-                PassFromQueue(eastQueue, Direction.East);
-                break;
-
-            case Direction.West:
-                PassFromQueue(westQueue, Direction.West);
-                break;
-        }
+        Direction green = trafficLight.GreenDirection;
+        PassFromQueue(GetQueue(green), green);
     }
 
-    private void PassFromQueue(
-        CircularQueue queue,
-        Direction direction)
+    private void PassFromQueue(CircularQueue queue, Direction direction)
     {
         if (queue.IsEmpty())
             return;
@@ -146,25 +209,19 @@ public class TrafficSimulation
         Car car = queue.Dequeue();
 
         car.WaitingTime = currentTime - car.ArrivalTime;
+        LastPassedDirection = direction;
 
-        statistics.RecordPassedCar(
-            direction,
-            car.WaitingTime);
-            totalPassed++;
+        statistics.RecordPassedCar(direction, car.WaitingTime);
+        passedCars.AddLast(car);
+        totalPassed++;
 
         Console.WriteLine($"{direction}: {car} нэвтэрлээ.");
     }
 
-    // Хүлээж байгаа нийт машины тоог шинэчлэх
+    // Хүлээж байгаа нийт машины тоог статистикт шинэчлэх
     private void UpdateStatisticsWaiting()
     {
-        int totalWaiting =
-            northQueue.Count() +
-            southQueue.Count() +
-            eastQueue.Count() +
-            westQueue.Count();
-
-        statistics.UpdateWaitingCars(totalWaiting);
+        statistics.UpdateWaitingCars(TotalWaiting);
     }
 
     // Төлөв харуулах
@@ -175,20 +232,12 @@ public class TrafficSimulation
 
         trafficLight.Display();
 
-        Console.WriteLine($"North: {northQueue.Count()} машин");
-        Console.WriteLine($"South: {southQueue.Count()} машин");
-        Console.WriteLine($"East:  {eastQueue.Count()} машин");
-        Console.WriteLine($"West:  {westQueue.Count()} машин");
-
-        int totalPassed =
-            GetPassedCars();
+        Console.WriteLine($"North: {NorthWaiting} машин");
+        Console.WriteLine($"South: {SouthWaiting} машин");
+        Console.WriteLine($"East:  {EastWaiting} машин");
+        Console.WriteLine($"West:  {WestWaiting} машин");
 
         Console.WriteLine($"Нэвтэрсэн: {totalPassed}");
-    }
-
-    private int GetPassedCars()
-    {
-        return totalPassed; 
     }
 
     // Симуляц эхлүүлэх

@@ -1,4 +1,4 @@
-
+using System;
 using DSA221_TrafficSimulation.Models;
 
 namespace DSA221_TrafficSimulation.DataStructures;
@@ -10,36 +10,19 @@ public class BinarySearchTree
         public Car Data;
         public Node Left;
         public Node Right;
+        public int Height;
 
         public Node(Car data)
         {
             Data = data;
-            Left = null!;
-            Right = null!;
+            Height = 1;
         }
     }
 
     private Node root;
+    private int count;
 
-    public BinarySearchTree()
-    {
-        root = null!;
-    }
-
-    // Машиныг модонд нэмэх
-    private Node InsertNode(Node current, Car car)
-    {
-        if (current == null)
-            return new Node(car);
-
-        if (car.Id < current.Data.Id)
-            current.Left = InsertNode(current.Left, car);
-        else if (car.Id > current.Data.Id)
-            current.Right = InsertNode(current.Right, car);
-
-        return current;
-    }
-
+    // Машиныг модонд нэмэх. Ижил ID-тай машиныг дахин нэмэхгүй.
     public void Insert(Car car)
     {
         if (car == null)
@@ -48,7 +31,25 @@ public class BinarySearchTree
         root = InsertNode(root, car);
     }
 
-    // Машины ID-аар хайх
+    private Node InsertNode(Node current, Car car)
+    {
+        if (current == null)
+        {
+            count++;
+            return new Node(car);
+        }
+
+        if (car.Id < current.Data.Id)
+            current.Left = InsertNode(current.Left, car);
+        else if (car.Id > current.Data.Id)
+            current.Right = InsertNode(current.Right, car);
+        else
+            return current;
+
+        return Balance(current);
+    }
+
+    // Машиныг ID-аар хайх. Олдохгүй бол null буцаана.
     public Car Search(int id)
     {
         Node current = root;
@@ -58,17 +59,19 @@ public class BinarySearchTree
             if (id == current.Data.Id)
                 return current.Data;
 
-            if (id < current.Data.Id)
-                current = current.Left;
-            else
-                current = current.Right;
+            current = id < current.Data.Id ? current.Left : current.Right;
         }
 
-        return null!;
+        return null;
     }
 
-    // Өсөх дарааллаар хэвлэх
-    private void InOrderTraversal(Node current)
+    // Машинуудыг ID-ийн өсөх дарааллаар хэвлэх
+    public void InOrder()
+    {
+        InOrderTraversal(root);
+    }
+
+    private static void InOrderTraversal(Node current)
     {
         if (current == null)
             return;
@@ -78,23 +81,74 @@ public class BinarySearchTree
         InOrderTraversal(current.Right);
     }
 
-    public void InOrder()
+    // Модонд бүртгэлтэй машины тоо
+    public int Count() => count;
+
+    // Модны өндөр (тэнцвэржилтийг шалгахад ашиглана)
+    public int Height() => HeightOf(root);
+
+    private static int HeightOf(Node node) => node?.Height ?? 0;
+
+    private static int BalanceFactor(Node node) =>
+        HeightOf(node.Left) - HeightOf(node.Right);
+
+    private static void UpdateHeight(Node node)
     {
-        InOrderTraversal(root);
+        node.Height = 1 + Math.Max(HeightOf(node.Left), HeightOf(node.Right));
     }
 
-    // Модны элементийн тоо
-    private int CountNodes(Node current)
+    // Баруун эргүүлэг
+    private static Node RotateRight(Node y)
     {
-        if (current == null)
-            return 0;
+        Node x = y.Left!;
+        Node middle = x.Right;
 
-        return 1 + CountNodes(current.Left)
-                 + CountNodes(current.Right);
+        x.Right = y;
+        y.Left = middle;
+
+        UpdateHeight(y);
+        UpdateHeight(x);
+        return x;
     }
 
-    public int Count()
+    // Зүүн эргүүлэг
+    private static Node RotateLeft(Node x)
     {
-        return CountNodes(root);
+        Node y = x.Right!;
+        Node middle = y.Left;
+
+        y.Left = x;
+        x.Right = middle;
+
+        UpdateHeight(x);
+        UpdateHeight(y);
+        return y;
+    }
+
+    // Тэнцвэргүй болсон зангилааг эргүүлгээр засах
+    private static Node Balance(Node node)
+    {
+        UpdateHeight(node);
+        int balance = BalanceFactor(node);
+
+        // Зүүн тал хэт жинтэй (LL эсвэл LR тохиолдол)
+        if (balance > 1)
+        {
+            if (BalanceFactor(node.Left!) < 0)
+                node.Left = RotateLeft(node.Left!);
+
+            return RotateRight(node);
+        }
+
+        // Баруун тал хэт жинтэй (RR эсвэл RL тохиолдол)
+        if (balance < -1)
+        {
+            if (BalanceFactor(node.Right!) > 0)
+                node.Right = RotateRight(node.Right!);
+
+            return RotateLeft(node);
+        }
+
+        return node;
     }
 }
